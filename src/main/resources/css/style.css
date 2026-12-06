@@ -1,0 +1,120 @@
+/* ===== General ===== */
+.root {
+    -fx-font-family: "Verdana", "System";
+    -fx-font-size: 12px;
+}
+
+.button, .toggle-button {
+    -fx-background-color: #3d4a5c;
+    -fx-text-fill: white;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+    -fx-padding: 5 8 5 8;
+}
+.button:hover, .toggle-button:hover { -fx-background-color: #50617a; }
+.button:disabled, .toggle-button:disabled { -fx-opacity: 0.45; }
+
+/* ===== Menu ===== */
+.menu-box {
+    -fx-background-color: rgba(20, 24, 40, 0.78);
+    -fx-background-radius: 16;
+    -fx-padding: 26;
+}
+.menu-title {
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f6c744;
+    -fx-effect: dropshadow(gaussian, black, 6, 0.6, 2, 2);
+}
+.menu-subtitle {
+    -fx-font-size: 14px;
+    -fx-text-fill: #dfe6e9;
+    -fx-padding: 0 0 8 0;
+}
+.menu-button {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-background-color: linear-gradient(#e1a83a, #b97a14);
+    -fx-text-fill: #2b1a00;
+    -fx-background-radius: 10;
+    -fx-padding: 8 16 8 16;
+}
+.menu-button:hover { -fx-background-color: linear-gradient(#f3c25a, #cf8f22); }
+
+/* ===== Side panel ===== */
+.side-panel {
+    -fx-background-color: linear-gradient(#232b38, #161b24);
+    -fx-border-color: #0d1017;
+    -fx-border-width: 0 0 0 2;
+}
+.panel-title {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f6c744;
+}
+.stat-lives { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ff6b6b; }
+.stat-money { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #ffd32a; }
+.stat-wave { -fx-text-fill: #dfe6e9; }
+.section-label {
+    -fx-text-fill: #8fa3bf;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+.tower-info { -fx-text-fill: #ecf0f1; -fx-font-size: 11px; }
+
+.progress-bar > .bar { -fx-background-color: #f6c744; -fx-background-radius: 4; }
+.progress-bar > .track { -fx-background-color: #2f3a4a; -fx-background-radius: 4; }
+.progress-bar { -fx-pref-height: 10px; }
+
+.build-button { -fx-alignment: center-left; }
+.build-button:selected { -fx-background-color: #2e86de; }
+
+.upgrade-button { -fx-background-color: #218c74; }
+.upgrade-button:hover { -fx-background-color: #2aa889; }
+.sell-button { -fx-background-color: #b33939; }
+.sell-button:hover { -fx-background-color: #cd4545; }
+
+.wave-button {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-background-color: linear-gradient(#e1a83a, #b97a14);
+    -fx-text-fill: #2b1a00;
+    -fx-padding: 8;
+}
+.small-button { -fx-font-size: 11px; }
+
+/* ===== End screen ===== */
+.end-overlay { -fx-background-color: rgba(0, 0, 0, 0.65); }
+.end-title-win {
+    -fx-font-size: 44px; -fx-font-weight: bold; -fx-text-fill: #f6c744;
+    -fx-effect: dropshadow(gaussian, black, 8, 0.6, 2, 2);
+}
+.end-title-lose {
+    -fx-font-size: 44px; -fx-font-weight: bold; -fx-text-fill: #ff4d4d;
+    -fx-effect: dropshadow(gaussian, black, 8, 0.6, 2, 2);
+}
+.end-detail { -fx-font-size: 15px; -fx-text-fill: white; -fx-text-alignment: center; }
+
+/* ===== How to play ===== */
+.howto-title {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f6c744;
+}
+.howto-text { -fx-font-size: 13px; -fx-text-fill: #ecf0f1; -fx-line-spacing: 3px; }
+.howto-keys { -fx-font-size: 12px; -fx-text-fill: #a4b0be; }
+.event-label { -fx-text-fill: #ffb142; -fx-font-size: 10px; -fx-wrap-text: true; }
+
+/* ===== Level select ===== */
+.level-card {
+    -fx-background-color: rgba(255, 255, 255, 0.07);
+    -fx-background-radius: 12;
+    -fx-padding: 12;
+    -fx-pref-width: 174;
+}
+.level-number { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #8fa3bf; }
+.level-name { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #ffffff; }
+.level-info { -fx-font-size: 10px; -fx-text-fill: #c8d6e5; -fx-text-alignment: center; -fx-min-height: 44; }
+.level-box { -fx-padding: 14; }
+.restart-button { -fx-background-color: #8e5a1f; }
+.restart-button:hover { -fx-background-color: #a96d2a; }

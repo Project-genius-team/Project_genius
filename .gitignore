@@ -1,0 +1,12 @@
+build/
+.gradle/
+.idea/
+*.iml
+out/
+.DS_Store
+!gradle/wrapper/gradle-wrapper.jar
+hs_err_pid*.log
+
+# not part of the submission
+backup_*.zip
+*.pptx

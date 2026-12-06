@@ -1,0 +1,932 @@
+@startuml
+class logic.entity.enemy.ShieldEnemy {
++ {static} int BASE_HP
++ {static} int BASE_SHIELD
++ {static} double SPEED
++ {static} int REWARD
+- {static} double RADIUS
+- Shield shield
++ <<Create>> ShieldEnemy(List<Point>,double)
++ void takeDamage(int,DamageType)
++ void update(double)
++ int getShield()
++ boolean hasShield()
++ String getColor()
++ void render(GraphicsContext)
+}
+
+
+interface logic.interfaces.Damageable {
+~ void takeDamage(int)
+~ boolean isDead()
+~ int getHp()
+~ int getMaxHp()
+}
+
+class logic.entity.enemy.TankEnemy {
++ {static} int BASE_HP
++ {static} double SPEED
++ {static} int DEFAULT_ARMOR
++ {static} int REWARD
+- {static} double RADIUS
+# int armor
++ <<Create>> TankEnemy(List<Point>,double)
+# <<Create>> TankEnemy(List<Point>,int,double,int,int,int)
+# int calculateDamage(int)
++ int getArmor()
++ String getColor()
++ void render(GraphicsContext)
+}
+
+
+class gui.ControlPanel {
++ {static} int PANEL_WIDTH
+- GamePane owner
+- GameLogic logic
+- SoundManager soundManager
+- Label livesLabel
+- Label moneyLabel
+- Label waveLabel
+- ProgressBar waveProgress
+- Label eventLabel
+- ToggleGroup buildGroup
+- Map<TowerType,ToggleButton> buildButtons
+- Label towerInfo
+- Button upgradeButton
+- Button sellButton
+- Button waveButton
+- Button pauseButton
+- Button speedButton
+- Button muteButton
+- Button restartButton
+- long restartArmedAt
+- {static} long RESTART_CONFIRM_MS
++ <<Create>> ControlPanel(GamePane,GameLogic,SoundManager)
++ void requestRestart()
++ void showBuildType(TowerType)
++ void refresh()
+}
+
+
+abstract class logic.entity.tower.Tower {
++ {static} int MAX_LEVEL
++ {static} double ALLIANCE_BONUS
+- TowerType type
+- int col
+- int row
+# int damage
+# double range
+# double fireInterval
+- double cooldown
+- int level
+- int totalInvested
+- int allianceCount
+- double rangeModifier
+# double aimAngle
+- {static} double[] UPGRADE_PRICE
+# <<Create>> Tower(TowerType,int,int,int,double,double)
++ void update(double)
++ Enemy findTarget(List<? extends Enemy>)
++ boolean isInRange(Enemy)
++ boolean isReady()
++ Projectile shoot(Enemy)
+# {abstract}Projectile createProjectile(Enemy)
++ {abstract}GameEvent getShootEvent()
++ boolean canUpgrade()
++ int getUpgradeCost()
++ void upgrade()
+# {abstract}void applyUpgrade()
++ void setAllianceCount(int)
++ int getAllianceCount()
++ double getDamageMultiplier()
++ int getEffectiveDamage()
++ int getSellValue()
++ int getLevel()
++ TowerType getType()
++ int getCol()
++ int getRow()
++ int getDamage()
++ double getRange()
++ void setRangeModifier(double)
++ double getFireInterval()
+# void drawBase(GraphicsContext)
+# void drawLevel(GraphicsContext)
+}
+
+
+class logic.game.Point {
+- double x
+- double y
++ <<Create>> Point(double,double)
++ double distanceTo(double,double)
++ double y()
++ double x()
+}
+
+
+class logic.entity.enemy.NormalEnemy {
++ {static} int BASE_HP
++ {static} double SPEED
++ {static} int REWARD
+- {static} double RADIUS
++ <<Create>> NormalEnemy(List<Point>,double)
++ String getColor()
++ void render(GraphicsContext)
+}
+
+
+class logic.entity.enemy.FastEnemy {
++ {static} int BASE_HP
++ {static} double SPEED
++ {static} int REWARD
+- {static} double RADIUS
++ <<Create>> FastEnemy(List<Point>,double)
++ void applySlow(double,double)
++ String getColor()
++ void render(GraphicsContext)
+}
+
+
+enum logic.entity.tower.TowerType {
++  ARROW
++  CANNON
++  ICE
+- String displayName
+- int cost
+- String description
+~ <<Create>> TowerType(String,int,String)
++ Tower create(int,int)
++ String getDisplayName()
++ int getCost()
++ String getDescription()
+}
+
+
+class gui.GameCanvas {
+- {static} int TILE
+- double[][] decorations
++ <<Create>> GameCanvas()
++ void draw(GameLogic,GamePane)
+- void drawEventBanner(GraphicsContext,GameLogic,GamePane)
+- void drawGround(GraphicsContext,GameMap,Level)
+- void drawCastleZone(GraphicsContext,GameMap)
++ {static} void drawCourtyardTile(GraphicsContext,double,double,double)
+- void drawObstacles(GraphicsContext,GameMap)
++ {static} void drawObstacle(GraphicsContext,Obstacle,double,double,double)
+- void drawCaveAndCastle(GraphicsContext,GameMap)
+- void drawBuildPreview(GraphicsContext,GameLogic,GamePane)
+- void drawAllianceLinks(GraphicsContext,GameLogic)
+- void drawRange(GraphicsContext,double,double,double,Color)
+}
+
+
+enum logic.game.WaveEvent {
++  CALM
++  RUSH
++  FOG
++  GOLD_RUSH
++  ARMORED
++  BOSS_WAVE
+- String displayName
+- String description
+- double enemySpeedModifier
+- double towerRangeModifier
+- int rewardMultiplier
+- int bonusArmor
+~ <<Create>> WaveEvent(String,String,double,double,int,int)
++ String getDisplayName()
++ String getDescription()
++ double getEnemySpeedModifier()
++ double getTowerRangeModifier()
++ int getRewardMultiplier()
++ int getBonusArmor()
++ boolean isRandom()
++ boolean isGood()
+}
+
+
+class logic.game.Obstacle {
+- int col
+- int row
+- ObstacleType type
++ <<Create>> Obstacle(int,int,ObstacleType)
++ {static} List<Obstacle> of(ObstacleType,int)
++ int col()
++ int row()
++ ObstacleType type()
+}
+
+
+abstract class logic.entity.Entity {
+# double x
+# double y
+# <<Create>> Entity(double,double)
++ {abstract}void update(double)
++ double getX()
++ double getY()
++ double distanceTo(double,double)
+}
+
+
+class logic.entity.enemy.BossEnemy {
++ {static} int BASE_HP
++ {static} double SPEED
++ {static} double REGEN_PER_SECOND
++ {static} int BASE_SHIELD
++ {static} int DAMAGE_TO_BASE
+- {static} double RADIUS
+- double regenBuffer
+- Shield shield
+- boolean phaseTwo
+- boolean announcePhaseTwo
++ <<Create>> BossEnemy(List<Point>,double)
++ void takeDamage(int,DamageType)
++ logic.game.VisualEffect pollEffect()
++ int getShield()
++ boolean isPhaseTwo()
++ void update(double)
++ String getColor()
++ void render(GraphicsContext)
+}
+
+
+class sound.SoundManager {
+- {static} int COPIES_PER_EFFECT
+- {static} long MIN_REPLAY_GAP_MS
+- Map<GameEvent,List<Clip>> effects
+- Map<GameEvent,Long> lastPlayed
+- List<Clip> clickClips
+- Clip musicClip
+- boolean muted
+- boolean loaded
+- void loadIfNeeded()
+- void put(GameEvent,String,double)
+- List<Clip> loadCopies(String,double,int)
+- Clip loadClip(String,double)
+- void setVolume(Clip,double)
+- void playFrom(List<Clip>)
++ void onGameEvent(GameEvent)
++ void playClick()
++ void playBackgroundMusic()
++ void keepMusicPlaying()
++ void stopBackgroundMusic()
++ void shutdown()
++ void toggleMute()
++ boolean isMuted()
+}
+
+
+enum logic.entity.DamageType {
++  ARROW
++  EXPLOSION
++  ICE
+}
+
+class gui.effect.FloatingText {
+- String text
+- String color
++ <<Create>> FloatingText(double,double,String,String)
++ void render(GraphicsContext)
+}
+
+
+abstract class logic.entity.projectile.Projectile {
+# Enemy target
+# int damage
+- double speed
+# double targetX
+# double targetY
+- boolean arrived
+- boolean expired
+# <<Create>> Projectile(double,double,Enemy,int,double)
++ void update(double)
+# boolean isHoming()
++ {abstract}void onHit(List<? extends Enemy>)
++ logic.game.VisualEffect getHitEffect()
++ boolean hasArrived()
++ boolean isFinished()
++ Enemy getTarget()
++ int getDamage()
+}
+
+
+class logic.game.VisualEffect {
+- Type type
+- double x
+- double y
+- double size
+- int value
+- String color
++  ENEMY_DIED
++  EXPLOSION
++  SHATTER
++  FROST
++  BASE_DAMAGED
++  TOWER_BUILT
++  BOSS_SHIELD
++ <<Create>> VisualEffect(Type,double,double,double,int,String)
++ String color()
++ int value()
++ double y()
++ double x()
++ Type type()
++ double size()
+}
+
+
+enum logic.game.Type {
++  ENEMY_DIED
++  EXPLOSION
++  SHATTER
++  FROST
++  BASE_DAMAGED
++  TOWER_BUILT
++  BOSS_SHIELD
+}
+
+interface logic.interfaces.GameEventListener {
+~ void onGameEvent(GameEvent)
+~ void onVisualEffect(logic.game.VisualEffect)
+}
+
+class gui.MenuPane {
+- SoundManager soundManager
+- VBox mainBox
+- VBox howToBox
+- VBox levelBox
++ <<Create>> MenuPane(Main,SoundManager)
+- void showPanel(VBox)
+- VBox buildLevelSelect(Main)
+- String soundLabel()
+- Button createButton(String)
+- VBox buildHowToPlay()
+- void drawBackground(GraphicsContext)
+}
+
+
+class logic.entity.tower.CannonTower {
++ {static} int BASE_DAMAGE
++ {static} double BASE_RANGE
++ {static} double BASE_INTERVAL
++ {static} double BASE_SPLASH
+- double splashRadius
++ <<Create>> CannonTower(int,int)
+# Projectile createProjectile(Enemy)
+# void applyUpgrade()
++ double getSplashRadius()
++ GameEvent getShootEvent()
++ void render(GraphicsContext)
+}
+
+
+class logic.entity.tower.ArrowTower {
++ {static} int BASE_DAMAGE
++ {static} double BASE_RANGE
++ {static} double BASE_INTERVAL
++ <<Create>> ArrowTower(int,int)
+# Projectile createProjectile(Enemy)
+# void applyUpgrade()
++ GameEvent getShootEvent()
++ void render(GraphicsContext)
+}
+
+
+class logic.game.GameMap {
++ {static} int TILE_SIZE
++ {static} int COLS
++ {static} int ROWS
++ {static} int WIDTH
++ {static} int HEIGHT
+- boolean[][] pathTiles
+- ObstacleType[][] obstacleTiles
+- List<Obstacle> obstacles
+- boolean[][] castleZone
+- List<List<Point>> paths
++ <<Create>> GameMap()
++ <<Create>> GameMap(int[][])
++ <<Create>> GameMap(List<int[][]>)
++ <<Create>> GameMap(List<int[][]>,List<Obstacle>)
++ <<Create>> GameMap(List<int[][]>,List<Obstacle>,double)
+- void markCastleZone(List<int[][]>,double)
++ boolean isCastleZone(int,int)
+- List<Point> buildPath(int[][])
+- void markSegment(int,int,int,int)
++ {static} Point tileCenter(int,int)
++ boolean isInside(int,int)
++ boolean isPath(int,int)
++ ObstacleType getObstacle(int,int)
++ boolean hasObstacle(int,int)
++ List<Obstacle> getObstacles()
++ List<List<Point>> getPaths()
++ List<Point> getWaypoints()
+}
+
+
+class logic.entity.enemy.Shield {
+- int maxPoints
+- int points
+- double blockFlash
++ <<Create>> Shield(int)
++ int absorb(int,DamageType)
++ void recharge()
++ void update(double)
++ boolean isUp()
++ int getPoints()
++ int getMaxPoints()
++ boolean isFlashing()
+}
+
+
+enum logic.game.GameEvent {
++  TOWER_PLACED
++  TOWER_UPGRADED
++  TOWER_SOLD
++  SHOOT_ARROW
++  SHOOT_CANNON
++  SHOOT_ICE
++  ENEMY_KILLED
++  BASE_HIT
++  WAVE_START
++  WAVE_CLEARED
++  VICTORY
++  GAME_OVER
+}
+
+class gui.effect.EffectLayer {
+- List<Effect> effects
+- Random random
++ void show(VisualEffect)
++ void update(double)
++ void render(GraphicsContext)
+}
+
+
+class application.Main {
++ {static} int WINDOW_WIDTH
++ {static} int WINDOW_HEIGHT
+- Stage stage
+- StackPane container
+- Region currentScreen
+- GamePane currentGame
+- SoundManager soundManager
++ void start(Stage)
++ void showMenu()
++ void showGame(Level)
+- void stopCurrentGame()
+- void setScreen(Region)
+- void updateScale()
++ void exitGame()
++ void stop()
++ {static} void main(String[])
+}
+
+
+class logic.entity.projectile.CannonballProjectile {
++ {static} double SPEED
++ {static} double SHATTER_MULTIPLIER
+- double splashRadius
+- boolean shattered
++ <<Create>> CannonballProjectile(double,double,Enemy,int,double)
+# boolean isHoming()
++ void onHit(List<? extends Enemy>)
++ int calculateDamageAgainst(Enemy)
++ logic.game.VisualEffect getHitEffect()
++ double getSplashRadius()
++ void render(GraphicsContext)
+}
+
+
+abstract class logic.entity.enemy.Enemy {
+- int hp
+- int maxHp
+- double baseSpeed
+- int reward
+- int damageToBase
+- List<Point> path
+- int targetIndex
+- boolean reachedEnd
+- double distanceTravelled
+- double slowFactor
+- double slowTimer
+- double speedModifier
+- int bonusArmor
+# <<Create>> Enemy(List<Point>,int,double,int,int)
++ void update(double)
++ void takeDamage(int)
++ void takeDamage(int,DamageType)
++ void affectAllies(List<Enemy>,double)
++ List<Enemy> onDeath()
+# void copyPositionFrom(Enemy)
++ void applyWaveModifiers(double,int)
++ int getBonusArmor()
+# int calculateDamage(int)
+# void heal(int)
++ void applySlow(double,double)
++ double getCurrentSpeed()
++ boolean isSlowed()
++ boolean isDead()
++ int getHp()
++ int getMaxHp()
++ int getReward()
++ int getDamageToBase()
++ boolean hasReachedEnd()
++ double getDistanceTravelled()
++ logic.game.VisualEffect pollEffect()
++ String getColor()
+# List<Point> getPath()
++ double getBaseSpeed()
+# void drawShield(GraphicsContext,Shield,double)
+# void drawStatus(GraphicsContext,double)
+}
+
+
+abstract class gui.effect.Effect {
+# double x
+# double y
+- double lifetime
+- double age
+# <<Create>> Effect(double,double,double)
++ void update(double)
++ boolean isFinished()
+# double progress()
+}
+
+
+enum logic.game.GameStatus {
++  PLAYING
++  VICTORY
++  GAME_OVER
+}
+
+class logic.entity.projectile.IceProjectile {
++ {static} double SPEED
+- double slowFactor
+- double slowDuration
++ <<Create>> IceProjectile(double,double,Enemy,int,double,double)
++ void onHit(List<? extends Enemy>)
++ logic.game.VisualEffect getHitEffect()
++ void render(GraphicsContext)
+}
+
+
+class logic.entity.enemy.HealerEnemy {
++ {static} int BASE_HP
++ {static} double SPEED
++ {static} int REWARD
++ {static} double HEAL_RADIUS
++ {static} double HEAL_INTERVAL
++ {static} double HEAL_PERCENT
+- {static} double RADIUS
+- double healTimer
+- double pulseTimer
++ <<Create>> HealerEnemy(List<Point>,double)
++ void affectAllies(List<Enemy>,double)
++ String getColor()
++ void render(GraphicsContext)
+}
+
+
+class logic.entity.enemy.MiniSlimeEnemy {
++ {static} int BASE_HP
++ {static} double SPEED
++ {static} int REWARD
+- {static} double RADIUS
++ <<Create>> MiniSlimeEnemy(List<Point>,double)
++ String getColor()
++ void render(GraphicsContext)
+}
+
+
+class logic.entity.projectile.ArrowProjectile {
++ {static} double SPEED
++ <<Create>> ArrowProjectile(double,double,Enemy,int)
++ void onHit(List<? extends Enemy>)
++ void render(GraphicsContext)
+}
+
+
+enum logic.game.Level {
++  MEADOW
++  FOREST
++  VOLCANO
++  SNOWFIELD
++  ABYSS
++ {static} double CASTLE_ZONE_RADIUS
++ {static} int MAX_STARS
+- String displayName
+- int stars
+- String description
+- int startMoney
+- double hpGrowth
+- double enemyScale
+- double rewardScale
+- String[] colors
+- List<int[][]> pathTiles
+- List<Obstacle> obstacles
+~ <<Create>> Level(String,int,String,int,double,double,double,String[],List<int[][]>,List<Obstacle>)
++ GameMap createMap()
+- {static} List<Obstacle> obstacles(List<Obstacle>)
++ List<Obstacle> getObstacles()
++ List<int[][]> getPathTiles()
++ int getNumber()
++ Level next()
++ String getDisplayName()
++ int getStars()
++ String getDescription()
++ int getStartMoney()
++ double getHpGrowth()
++ double getEnemyScale()
++ double getRewardScale()
++ String getGrassColor()
++ String getGrassColor2()
++ String getPathColor()
++ String getPathDetailColor()
+}
+
+
+interface logic.interfaces.Renderable {
+~ void render(GraphicsContext)
+}
+
+class gui.effect.ExplosionRing {
+- double radius
+- String color
++ <<Create>> ExplosionRing(double,double,double,String)
++ void render(GraphicsContext)
+}
+
+
+interface logic.interfaces.Upgradable {
+~ boolean canUpgrade()
+~ int getUpgradeCost()
+~ void upgrade()
+~ int getLevel()
+}
+
+class gui.MapPreview {
++ <<Create>> MapPreview(Level,double)
+}
+
+class logic.entity.enemy.SplitterEnemy {
++ {static} int BASE_HP
++ {static} double SPEED
++ {static} int REWARD
++ {static} int CHILDREN
+- {static} double RADIUS
+- double hpMultiplier
++ <<Create>> SplitterEnemy(List<Point>,double)
++ List<Enemy> onDeath()
++ String getColor()
++ void render(GraphicsContext)
+}
+
+
+enum logic.game.ObstacleType {
++  TREE
++  PINE
++  ROCK
++  LAVA
++  ICE
++  CRYSTAL
++  VOID
+- String displayName
+~ <<Create>> ObstacleType(String)
++ String getDisplayName()
+}
+
+
+class gui.effect.ParticleBurst {
+- double[] px
+- double[] py
+- double[] vx
+- double[] vy
+- double[] size
+- String color
+- double gravity
++ <<Create>> ParticleBurst(double,double,int,double,double,String,Random)
++ void update(double)
++ void render(GraphicsContext)
+}
+
+
+class logic.game.WaveManager {
++ {static} int TOTAL_WAVES
++ {static} double SPAWN_INTERVAL
+- double enemyScale
+- int currentWave
+- boolean waveActive
+- Queue<EnemyType> spawnQueue
+- double spawnTimer
++ <<Create>> WaveManager()
++ <<Create>> WaveManager(double)
++ {static} List<EnemyType> buildWave(int)
++ {static} List<EnemyType> buildWave(int,double)
++ boolean startNextWave()
++ List<EnemyType> update(double)
++ void endWave()
++ boolean isSpawningDone()
++ boolean isWaveActive()
++ int getCurrentWave()
++ int getRemainingToSpawn()
++ boolean isLastWave()
+}
+
+
+interface logic.interfaces.Attackable {
+~ Enemy findTarget(List<? extends Enemy>)
+~ boolean isReady()
+~ Projectile shoot(Enemy)
+}
+
+class logic.game.GameLogic {
++ {static} int START_MONEY
++ {static} int START_LIVES
+- int money
+- int lives
+- GameStatus status
+- WaveEvent currentEvent
+- WaveEvent forcedNextEvent
+- WaveEvent previousEvent
+- Random random
+- GameMap map
+- Level level
+- int spawnCounter
+- WaveManager waveManager
+- List<Enemy> enemies
+- List<Tower> towers
+- List<Projectile> projectiles
+- List<GameEventListener> listeners
++ <<Create>> GameLogic()
++ <<Create>> GameLogic(Level)
++ <<Create>> GameLogic(GameMap,WaveManager,int,int)
+- <<Create>> GameLogic(GameMap,WaveManager,int,int,Level)
++ void update(double)
+~ int calculateReward(Enemy)
++ {static} double getWaveRewardFactor(int)
++ {static} int getWaveBonus(int)
++ boolean startNextWave()
+- WaveEvent chooseEvent(int)
+~ void forceNextEvent(WaveEvent)
+- List<Point> nextPath()
+- double getHpGrowth()
++ Level getLevel()
+- void spawnEnemy(Enemy)
++ WaveEvent getCurrentEvent()
++ boolean canPlaceTower(int,int)
++ Tower placeTower(TowerType,int,int)
++ boolean upgradeTower(Tower)
++ int sellTower(Tower)
+- void updateAlliances()
++ List<Tower> getNeighbours(Tower)
++ Tower getTowerAt(int,int)
+~ void addEnemy(Enemy)
++ void addListener(GameEventListener)
+- void fireEffect(VisualEffect)
+- void fire(GameEvent)
++ int getMoney()
++ int getLives()
++ GameStatus getStatus()
++ GameMap getMap()
++ WaveManager getWaveManager()
++ List<Enemy> getEnemies()
++ List<Tower> getTowers()
++ List<Projectile> getProjectiles()
+}
+
+
+class logic.entity.tower.IceTower {
++ {static} int BASE_DAMAGE
++ {static} double BASE_RANGE
++ {static} double BASE_INTERVAL
++ {static} double BASE_SLOW
++ {static} double BASE_SLOW_DURATION
+- double slowFactor
+- double slowDuration
++ <<Create>> IceTower(int,int)
+# Projectile createProjectile(Enemy)
+# void applyUpgrade()
++ double getSlowFactor()
++ double getSlowDuration()
++ GameEvent getShootEvent()
++ void render(GraphicsContext)
+}
+
+
+class gui.StarRating {
+- {static} double SIZE
+- {static} double GAP
++ <<Create>> StarRating(int,int)
+}
+
+
+enum logic.entity.enemy.EnemyType {
++  NORMAL
++  FAST
++  TANK
++  SPLITTER
++  HEALER
++  SHIELD
++  BOSS
++ Enemy create(List<Point>,int)
++ Enemy create(List<Point>,int,double)
+}
+
+
+class application.Launcher {
++ {static} void main(String[])
+}
+
+class gui.GamePane {
++ {static} double BANNER_TIME
++ {static} double SHAKE_TIME
+- Main main
+- SoundManager soundManager
+- Level level
+- GameLogic logic
+- GameCanvas canvas
+- ControlPanel controlPanel
+- VBox endOverlay
+- Label endTitle
+- Label endDetail
+- AnimationTimer timer
+- Button nextLevelButton
+- TowerType selectedBuildType
+- Tower selectedTower
+- int hoverCol
+- int hoverRow
+- boolean paused
+- int speed
+- boolean endShown
+- double bannerTimer
+- double shakeTimer
+- EffectLayer effects
+- java.util.Random shakeRandom
+- double musicCheckTimer
++ <<Create>> GamePane(Main,SoundManager,Level)
+- void tick(double)
+- void checkEnd()
+- void buildEndOverlay()
+- void onMouseMoved(MouseEvent)
+- void onMouseClicked(MouseEvent)
+- void onKeyPressed(KeyEvent)
++ void cancelSelection()
++ void setBuildType(TowerType)
++ void startWave()
++ void upgradeSelected()
++ void sellSelected()
++ void togglePause()
++ void toggleSpeed()
++ void restart()
++ void backToMenu()
++ void startLoop()
++ void stopLoop()
++ TowerType getSelectedBuildType()
++ Tower getSelectedTower()
++ int getHoverCol()
++ int getHoverRow()
++ boolean isPaused()
++ Level getLevel()
++ int getSpeed()
++ EffectLayer getEffects()
++ double getShakeAmount()
++ double nextShakeOffset()
++ double getBannerTimer()
+}
+
+
+
+
+logic.entity.enemy.Enemy <|-- logic.entity.enemy.ShieldEnemy
+logic.entity.enemy.Enemy <|-- logic.entity.enemy.TankEnemy
+javafx.scene.layout.VBox <|-- gui.ControlPanel
+logic.interfaces.Attackable <|.. logic.entity.tower.Tower
+logic.interfaces.Upgradable <|.. logic.entity.tower.Tower
+logic.entity.Entity <|-- logic.entity.tower.Tower
+logic.entity.enemy.Enemy <|-- logic.entity.enemy.NormalEnemy
+logic.entity.enemy.Enemy <|-- logic.entity.enemy.FastEnemy
+javafx.scene.canvas.Canvas <|-- gui.GameCanvas
+logic.interfaces.Renderable <|.. logic.entity.Entity
+logic.entity.enemy.TankEnemy <|-- logic.entity.enemy.BossEnemy
+logic.interfaces.GameEventListener <|.. sound.SoundManager
+gui.effect.Effect <|-- gui.effect.FloatingText
+logic.entity.Entity <|-- logic.entity.projectile.Projectile
+javafx.scene.layout.StackPane <|-- gui.MenuPane
+logic.entity.tower.Tower <|-- logic.entity.tower.CannonTower
+logic.entity.tower.Tower <|-- logic.entity.tower.ArrowTower
+javafx.application.Application <|-- application.Main
+logic.entity.projectile.Projectile <|-- logic.entity.projectile.CannonballProjectile
+logic.interfaces.Damageable <|.. logic.entity.enemy.Enemy
+logic.entity.Entity <|-- logic.entity.enemy.Enemy
+logic.interfaces.Renderable <|.. gui.effect.Effect
+logic.entity.projectile.Projectile <|-- logic.entity.projectile.IceProjectile
+logic.entity.enemy.Enemy <|-- logic.entity.enemy.HealerEnemy
+logic.entity.enemy.Enemy <|-- logic.entity.enemy.MiniSlimeEnemy
+logic.entity.projectile.Projectile <|-- logic.entity.projectile.ArrowProjectile
+gui.effect.Effect <|-- gui.effect.ExplosionRing
+javafx.scene.canvas.Canvas <|-- gui.MapPreview
+logic.entity.enemy.Enemy <|-- logic.entity.enemy.SplitterEnemy
+gui.effect.Effect <|-- gui.effect.ParticleBurst
+logic.entity.tower.Tower <|-- logic.entity.tower.IceTower
+javafx.scene.canvas.Canvas <|-- gui.StarRating
+javafx.scene.layout.BorderPane <|-- gui.GamePane
+@enduml
