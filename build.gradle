@@ -19,9 +19,21 @@ def javafxPlatform = osName.contains('mac') ? (osArch == 'aarch64' ? 'mac-aarch6
         : osName.contains('win') ? 'win'
         : (osArch == 'aarch64' ? 'linux-aarch64' : 'linux')
 
+// JavaFX for other computers, packed into the jar so it runs on
+// Windows, Linux and Apple-chip Macs (not only on the computer that builds it).
+// Intel Macs are left out: their native files have the same names as the Apple-chip ones.
+configurations {
+    otherPlatformsFx
+}
+
 dependencies {
     ['base', 'graphics', 'controls', 'media'].each { module ->
         implementation "org.openjfx:javafx-${module}:${javafxVersion}:${javafxPlatform}"
+        ['win', 'linux', 'mac-aarch64'].each { platform ->
+            if (platform != javafxPlatform) {
+                otherPlatformsFx "org.openjfx:javafx-${module}:${javafxVersion}:${platform}"
+            }
+        }
     }
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -44,7 +56,8 @@ test {
 }
 
 // Gradle > Tasks > build > jar  ->  build/libs/TowerDefense.jar
-// The jar includes JavaFX, so it runs with: java -jar TowerDefense.jar
+// The jar includes JavaFX for Windows, Linux and Apple-chip Macs,
+// so it runs with: java -jar TowerDefense.jar
 jar {
     archiveFileName = 'TowerDefense.jar'
     manifest {
@@ -53,6 +66,9 @@ jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from {
         configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    from {
+        configurations.otherPlatformsFx.collect { zipTree(it) }
     }
     exclude 'module-info.class', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
 }
